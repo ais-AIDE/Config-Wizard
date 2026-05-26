@@ -53,6 +53,25 @@ pipeline {
 
     post {
         always {
+            script {
+                if (fileExists('logs/wlan_feature_report.html')) {
+                    try {
+                        publishHTML(target: [
+                            reportDir: 'logs',
+                            reportFiles: 'wlan_feature_report.html',
+                            reportName: 'WLAN Feature Report',
+                            reportTitles: 'WLAN Feature Report',
+                            keepAll: true,
+                            alwaysLinkToLastBuild: true,
+                            allowMissing: true
+                        ])
+                    } catch (Exception err) {
+                        echo "HTML publish skipped (plugin missing or publish failed): ${err.message}"
+                    }
+                } else {
+                    echo 'HTML report not found at logs/wlan_feature_report.html'
+                }
+            }
             archiveArtifacts artifacts: 'logs/**', allowEmptyArchive: true
         }
         success {
