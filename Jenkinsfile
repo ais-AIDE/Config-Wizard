@@ -2,8 +2,6 @@ pipeline {
     agent { label 'Ubuntu' }
 
     parameters {
-        // Upload the AP support bundle directly from your browser
-        [$class: 'FileParameterDefinition', name: 'BUNDLE_FILE', description: 'Upload the AP support bundle (.tar.bz2)']
         string(name: 'ORG_ID',      description: 'Target Mist organisation UUID')
         string(name: 'SITE_ID',     defaultValue: '', description: 'Target site UUID (optional)')
         choice(name: 'REGION',      choices: ['global', 'eu', 'gc1'], description: 'Mist cloud region')
@@ -34,7 +32,7 @@ pipeline {
                     def dryRun  = params.DRY_RUN ? '--dry-run' : ''
                     sh """
                         .venv/bin/python main.py \
-                            --bundle       "${WORKSPACE}/BUNDLE_FILE" \
+                            --bundle       "bundle.tar.bz2" \
                             --secrets-file preksha_secrets.yaml \
                             --org-id       "${params.ORG_ID}" \
                             --region       "${params.REGION}" \
