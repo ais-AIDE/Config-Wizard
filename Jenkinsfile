@@ -1,5 +1,5 @@
 pipeline {
-    agent { label 'Ubuntu' }
+    agent { label 'ANUSHA_J' }
 
     parameters {
         string(name: 'ORG_ID',      description: 'Target Mist organisation UUID')
