@@ -30,10 +30,12 @@ pipeline {
                 script {
                     def siteArg = params.SITE_ID?.trim() ? "--site-id \"${params.SITE_ID}\"" : ''
                     def dryRun  = params.DRY_RUN ? '--dry-run' : ''
+                    def token   = sh(script: ".venv/bin/python -c \"import yaml; print(yaml.safe_load(open('preksha_secrets.yaml'))['mist_api_token'])\"", returnStdout: true).trim()
                     sh """
                         .venv/bin/python main.py \
                             --bundle       "bundle.tar.bz2" \
                             --secrets-file preksha_secrets.yaml \
+                            --token        "${token}" \
                             --org-id       "${params.ORG_ID}" \
                             --region       "${params.REGION}" \
                             --log-dir      logs \
