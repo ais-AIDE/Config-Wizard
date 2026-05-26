@@ -41,6 +41,7 @@ pipeline {
                             --org-id       "${params.ORG_ID}" \
                             --region       "${params.REGION}" \
                             --log-dir      logs \
+                            --html-report-path logs/wlan_feature_report.html \
                             --report \
                             --non-interactive \
                             ${siteArg} ${dryRun}

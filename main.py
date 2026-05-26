@@ -132,6 +132,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Print a Markdown report after completion.",
     )
     p.add_argument(
+        "--html-report-path",
+        default=None,
+        metavar="FILE",
+        help="Write WLAN HTML feature report to this path (default: temp file).",
+    )
+    p.add_argument(
         "--dump-parsed",
         action="store_true",
         help="Print the parsed config as JSON and exit (no API calls).",
@@ -262,7 +268,12 @@ def run(args: argparse.Namespace) -> int:
         # ── Step 2b: Generate WLAN feature report ─────────────────────────────
         # Generated after secrets load so gaps (missing CoA / RadSec) can be shown.
         try:
-            report_path = generate_html_report(ap_info, open_browser=True, secrets=secrets)
+            report_path = generate_html_report(
+                ap_info,
+                open_browser=not args.non_interactive,
+                secrets=secrets,
+                output_path=args.html_report_path,
+            )
             print(f"\n  📄 WLAN feature report: {report_path}")
         except Exception as _rpt_exc:
             logger.debug("HTML report generation failed: %s", _rpt_exc)

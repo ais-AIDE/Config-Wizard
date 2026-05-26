@@ -139,12 +139,21 @@ def generate_html_report(
     ap_info: APInfo,
     open_browser: bool = True,
     secrets: Optional[Dict[str, Any]] = None,
+    output_path: Optional[str] = None,
 ) -> str:
     buf = io.StringIO()
     _write_page(ap_info, buf, secrets=secrets)
-    fd, path = tempfile.mkstemp(suffix=".html", prefix="mist_wlan_report_")
-    with os.fdopen(fd, "w", encoding="utf-8") as fh:
-        fh.write(buf.getvalue())
+    if output_path:
+        path = os.path.abspath(output_path)
+        parent = os.path.dirname(path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(buf.getvalue())
+    else:
+        fd, path = tempfile.mkstemp(suffix=".html", prefix="mist_wlan_report_")
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(buf.getvalue())
     if open_browser:
         webbrowser.open(f"file://{path}")
     return path
