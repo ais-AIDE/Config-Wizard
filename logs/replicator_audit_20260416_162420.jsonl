@@ -1,0 +1,2 @@
+{"action": "session_start", "source_bundle": "/Users/maheshwarip/Downloads/04cdc0211e8b_20260416_160902_tar.bz2", "target_org_id": "dummy", "target_site_id": "dummy", "region": "global", "status": "started", "ts": "2026-04-16T16:24:20.948886+00:00", "session_id": "20260416_162420", "level": "INFO"}
+{"action": "parse_bundle", "ap_name": "ap-1", "firmware": "apfw-0.15.34533-noro-3e12", "wlan_count": 4, "status": "success", "ts": "2026-04-16T16:24:21.510575+00:00", "session_id": "20260416_162420", "level": "INFO"}

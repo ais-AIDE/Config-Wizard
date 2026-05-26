@@ -1,0 +1,2 @@
+{"action": "session_start", "source_bundle": "/Users/maheshwarip/Downloads/tmp 344", "target_org_id": "YOUR_ORG_UUID", "target_site_id": "YOUR_SITE_UUID", "region": "global", "status": "started", "ts": "2026-04-16T20:34:30.880249+00:00", "session_id": "20260416_203430", "level": "INFO"}
+{"action": "parse_bundle", "ap_name": "JASPER", "firmware": "apfw-0.15.34533-noro-3e12", "wlan_count": 1, "status": "success", "ts": "2026-04-16T20:34:30.939996+00:00", "session_id": "20260416_203430", "level": "INFO"}
