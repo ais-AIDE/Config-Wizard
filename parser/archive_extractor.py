@@ -97,7 +97,10 @@ class ArchiveExtractor:
 
         with tarfile.open(src, "r:*") as tf:
             self._validate_members(tf)
-            tf.extractall(self.extract_dir, filter="data")
+            try:
+                tf.extractall(self.extract_dir, filter="data")
+            except TypeError:
+                tf.extractall(self.extract_dir)
 
         logger.info("Extraction complete (%d top-level entries)",
                     len(list(self.extract_dir.iterdir())))

@@ -1,0 +1,12 @@
+services:
+  mist-ap-replicator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8501:8501"
+    environment:
+      MIST_API_TOKEN: ${MIST_API_TOKEN:-}
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped

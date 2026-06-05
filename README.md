@@ -20,6 +20,154 @@ python main.py \
 
 Add `--dry-run` to preview all API payloads without touching the cloud.
 
+## Streamlit UI
+
+An MVP browser UI is included for local use or internal sharing on macOS/Linux.
+It lets you upload a raw `ap.config` file or a full support bundle, review the
+parsed WLANs, edit common parameters, preview the Mist API payloads, and deploy
+the WLANs to a target site.
+
+```bash
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+Or run it in Docker:
+
+```bash
+docker compose up --build
+```
+
+Then open `http://localhost:8501`.
+
+Notes:
+
+- `docker-compose.yml` maps `./logs` to `/app/logs` so audit logs survive container restarts
+- set `MIST_API_TOKEN` in your shell before `docker compose up` if you want the token available inside the container
+- this is the easiest path to share the tool with Mac users: they only need Docker Desktop and a browser
+
+The UI supports:
+
+- drag-and-drop upload of `ap.config` or `.tar/.tar.gz/.tar.bz2` bundles
+- bulk actions across multiple SSIDs, including enable/disable, band replacement, and copying auth/VLAN/server settings from one WLAN to others
+- per-WLAN editing for SSID, auth mode, bands, roaming, VLAN, NAS ID/IP,
+  RADIUS/accounting/CoA server lists, and PSK fields
+- read-only display of the exact parsed WLAN JSON for comparison
+- payload preview before deployment
+- changed-fields-only comparison tables, with optional raw unified diff
+- deploy result export as JSON or CSV after each run
+- full export bundle as a zip with session state, generated payloads, validation output, deploy results, and audit artifacts
+- direct WLAN creation/update in Mist using the existing API client
+
+The packaged desktop app supports:
+
+- a native macOS window via WebKit instead of opening the default browser
+- branded app icon and polished Finder DMG layout
+- optional code signing and notarization when signing credentials are available
+
+## macOS Launcher
+
+For a double-clickable macOS launcher, use the helper scripts under `macos/`.
+
+Run the app directly from Finder-compatible `.command` launcher:
+
+```bash
+./macos/run_mist_ap_replicator.command
+```
+
+Or build a simple `.app` wrapper that opens Terminal and starts the local UI:
+
+```bash
+chmod +x macos/run_mist_ap_replicator.command macos/build_macos_app.sh
+./macos/build_macos_app.sh
+open "macos/Mist AP Replicator.app"
+```
+
+To build a shareable macOS package that does not require a separate repo checkout on the target Mac:
+
+```bash
+chmod +x macos/build_portable_macos_bundle.sh
+./macos/build_portable_macos_bundle.sh
+open "dist/Mist AP Replicator macOS/Mist AP Replicator.app"
+```
+
+To build a real standalone macOS `.app` with an embedded payload and then wrap it in a `.dmg`:
+
+```bash
+chmod +x macos/build_standalone_macos_app.sh macos/build_dmg_app.sh macos/launch_embedded_app.sh
+./macos/build_standalone_macos_app.sh
+./macos/build_dmg_app.sh
+open "dist/Mist_AP_Replicator.dmg"
+```
+
+The standalone builder caches the embedded runtime under `dist/embedded_venv_cache/`, keyed by the embedded Python version and `requirements.txt` hash. Rebuilds reuse that cache instead of reinstalling dependencies every time.
+
+Optional signing and notarization:
+
+```bash
+export MIST_CODESIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)"
+export MIST_NOTARY_PROFILE="mist-ap-notary"
+./macos/build_dmg_app.sh
+```
+
+## macOS Release Workflow
+
+Use this flow when you want a DMG that passes Gatekeeper on another Mac.
+
+1. Confirm your Developer ID signing identity is available:
+
+```bash
+security find-identity -v -p codesigning
+```
+
+2. Store a notarytool profile once on the build machine:
+
+```bash
+xcrun notarytool store-credentials "mist-ap-notary" \
+  --apple-id "you@example.com" \
+  --team-id "TEAMID" \
+  --password "app-specific-password"
+```
+
+3. Export the identity and notary profile, then build the signed and notarized DMG:
+
+```bash
+export MIST_CODESIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)"
+export MIST_NOTARY_PROFILE="mist-ap-notary"
+./macos/build_dmg_app.sh
+```
+
+4. Verify the final artifacts:
+
+```bash
+chmod +x macos/verify_release_artifacts.sh
+./macos/verify_release_artifacts.sh
+```
+
+Notes:
+
+- unsigned local builds are ad hoc signed for bundle integrity, but Gatekeeper will still reject them until you sign with a Developer ID certificate and notarize the DMG
+- `macos/sign_app.sh` signs the generated `.app` with hardened runtime entitlements from `macos/entitlements.plist`
+- `macos/notarize_dmg.sh` submits the DMG, waits for completion, and staples both the `.app` and `.dmg`
+
+To create the keychain profile used above:
+
+```bash
+xcrun notarytool store-credentials "mist-ap-notary" \
+  --apple-id "you@example.com" \
+  --team-id "TEAMID" \
+  --password "app-specific-password"
+```
+
+Notes:
+
+- the launcher auto-creates `.venv` and installs requirements if needed
+- the generated `.app` is a launcher for this repo checkout; share the repo folder together with the app if another Mac will run it
+- the portable bundle under `dist/` packages its own app copy, launcher, and source tree for easier sharing between Macs
+- the standalone app installs and updates its embedded payload under `~/Library/Application Support/Mist AP Replicator/app`
+- the DMG is the cleanest distribution format for another Mac: drag the app to Applications, then launch it normally
+- the native desktop window is backed by the local Streamlit service on `127.0.0.1:8501`
+
 ---
 
 ## Architecture

@@ -1,0 +1,6 @@
+#!/Users/ais/Documents/mist-ap-replicator/dist/embedded_venv_cache/py3.9.6-e307d56338b351d73c627d5bb5d7dce117f161be5eb6af0d4381d9b38b5b18e4/bin/python
+import sys
+from numpy.f2py.f2py2e import main
+if __name__ == '__main__':
+    sys.argv[0] = sys.argv[0].removesuffix('.exe')
+    sys.exit(main())

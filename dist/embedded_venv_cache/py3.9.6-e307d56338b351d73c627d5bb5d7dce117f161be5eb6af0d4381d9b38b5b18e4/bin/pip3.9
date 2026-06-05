@@ -1,0 +1,8 @@
+#!/Users/ais/Documents/mist-ap-replicator/dist/embedded_venv_cache/py3.9.6-e307d56338b351d73c627d5bb5d7dce117f161be5eb6af0d4381d9b38b5b18e4/bin/python
+# -*- coding: utf-8 -*-
+import re
+import sys
+from pip._internal.cli.main import main
+if __name__ == '__main__':
+    sys.argv[0] = re.sub(r'(-script\.pyw|\.exe)?$', '', sys.argv[0])
+    sys.exit(main())
